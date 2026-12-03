@@ -1,26 +1,162 @@
 @import "tailwindcss";
 
+/*
+  Theme switching is driven by the `data-theme` attribute on <html>, written by
+  the bootstrap script in the root layout before the first paint. Only
+  `color-scheme` changes between themes: every color below is declared once with
+  `light-dark()` so there is no duplicated palette to keep in sync.
+*/
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+
+  /* Surfaces */
+  --page: light-dark(#fcfbf9, #0b0b0c);
+  --surface: light-dark(#ffffff, #121216);
+  --sunken: light-dark(#f4f2ed, #17171c);
+
+  /* Text */
+  --ink: light-dark(#14130f, #f4f1ea);
+  --ink-muted: light-dark(#57544d, #a8a49c);
+  --ink-subtle: light-dark(#6f6b63, #86827a);
+
+  /* Hairlines */
+  --line: light-dark(#e3dfd6, #26262c);
+  --line-strong: light-dark(#c9c3b6, #3b3b43);
+
+  /* Accent */
+  --accent: light-dark(#a8481f, #f09366);
+  --accent-soft: light-dark(#f7e9e0, #291711);
+  --on-accent: light-dark(#fdfcf9, #14100d);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
+/* First-paint fallback when no preference is stored and JavaScript is off. */
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  :root:not([data-theme]) {
+    color-scheme: dark;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/*
+  Semantic mapping: components use `bg-page`, `text-ink`, `border-line`, … and
+  never hardcode a palette value. `inline` keeps the utilities pointing at the
+  runtime custom properties above.
+*/
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-subtle: var(--ink-subtle);
+
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+}
+
+@theme {
+  /* Typography scale */
+  --text-eyebrow: 0.6875rem; /* 11px — mono labels, index numbers */
+  --text-eyebrow--line-height: 1.4;
+  --text-eyebrow--letter-spacing: 0.14em;
+
+  --text-caption: 0.8125rem; /* 13px — metadata, footnotes */
+  --text-caption--line-height: 1.55;
+
+  --text-body-sm: 0.9375rem; /* 15px — UI text, navigation */
+  --text-body-sm--line-height: 1.6;
+
+  --text-body: 1.0625rem; /* 17px — reading text */
+  --text-body--line-height: 1.65;
+
+  --text-lead: clamp(1.125rem, 1.03rem + 0.4vw, 1.3125rem);
+  --text-lead--line-height: 1.55;
+  --text-lead--letter-spacing: -0.005em;
+
+  --text-h3: clamp(1.1875rem, 1.13rem + 0.3vw, 1.375rem);
+  --text-h3--line-height: 1.35;
+  --text-h3--letter-spacing: -0.01em;
+  --text-h3--font-weight: 600;
+
+  --text-h2: clamp(1.75rem, 1.5rem + 1.05vw, 2.375rem);
+  --text-h2--line-height: 1.15;
+  --text-h2--letter-spacing: -0.02em;
+  --text-h2--font-weight: 600;
+
+  --text-h1: clamp(2.25rem, 1.85rem + 1.7vw, 3.25rem);
+  --text-h1--line-height: 1.08;
+  --text-h1--letter-spacing: -0.028em;
+  --text-h1--font-weight: 600;
+
+  --text-display: clamp(2.75rem, 1.9rem + 4.1vw, 5rem);
+  --text-display--line-height: 0.98;
+  --text-display--letter-spacing: -0.04em;
+  --text-display--font-weight: 600;
+
+  /* Shape */
+  --radius-xs: 3px;
+  --radius-sm: 5px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  /* Layout constraints */
+  --container-page: 76rem;
+  --container-measure: 36rem;
+  --container-wide: 88rem;
+
+  --spacing-header: 4.25rem;
+
+  /* Motion */
+  --ease-out-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--page);
+    color: var(--ink);
+  }
+
+  /* Keeps anchored sections clear of the sticky header. */
+  :where([id]) {
+    scroll-margin-top: 5.5rem;
+  }
+
+  ::selection {
+    background-color: var(--accent);
+    color: var(--on-accent);
+  }
+
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: var(--radius-xs);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }
