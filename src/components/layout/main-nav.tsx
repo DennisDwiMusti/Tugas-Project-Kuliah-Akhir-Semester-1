@@ -1,6 +1,20 @@
-import Link from "next/link";
-
 import { site } from "@/config/site";
+
+import { NavLink } from "./nav-link";
+
+/**
+ * The active item is styled through the `aria-[current=page]` variant rather
+ * than a second `text-*` utility: both would be single-class `color`
+ * declarations and the winner would depend on stylesheet order.
+ */
+const linkClass = [
+  "relative inline-flex rounded-xs px-2.5 py-2 text-body-sm text-ink-muted",
+  "transition-colors duration-150 ease-out-soft hover:text-ink",
+  "aria-[current=page]:text-ink",
+  "aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-2.5",
+  "aria-[current=page]:after:bottom-1 aria-[current=page]:after:h-px",
+  "aria-[current=page]:after:bg-accent aria-[current=page]:after:content-['']",
+].join(" ");
 
 /** Primary horizontal navigation, shown from the large breakpoint up. */
 export function MainNav() {
@@ -9,12 +23,9 @@ export function MainNav() {
       <ul className="flex items-center gap-0.5">
         {site.navigation.map((item) => (
           <li key={item.href}>
-            <Link
-              href={item.href}
-              className="inline-flex rounded-xs px-2.5 py-2 text-body-sm text-ink-muted transition-colors duration-150 ease-out-soft hover:text-ink"
-            >
+            <NavLink href={item.href} className={linkClass}>
               {item.label}
-            </Link>
+            </NavLink>
           </li>
         ))}
       </ul>

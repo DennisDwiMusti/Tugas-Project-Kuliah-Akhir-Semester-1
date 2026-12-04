@@ -121,6 +121,7 @@ export default function HomePage() {
                 variant="secondary"
               >
                 {link.label}
+                <span className="sr-only"> (membuka tab baru)</span>
               </Button>
             ))}
           </div>

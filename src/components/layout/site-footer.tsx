@@ -1,12 +1,14 @@
-import Link from "next/link";
-
 import { Container } from "@/components/ui/container";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { ExternalLink } from "@/components/ui/external-link";
 import { site } from "@/config/site";
 
+import { NavLink } from "./nav-link";
+
+// `py-1` lifts the hit area of each 13px link to 28px, above the 24px minimum
+// target size (WCAG 2.2, 2.5.8).
 const linkClass =
-  "inline-flex rounded-xs text-caption text-ink-muted transition-colors duration-150 ease-out-soft hover:text-ink";
+  "inline-flex rounded-xs py-1 text-caption text-ink-muted transition-colors duration-150 ease-out-soft hover:text-ink aria-[current=page]:text-ink";
 
 export function SiteFooter() {
   return (
@@ -27,9 +29,9 @@ export function SiteFooter() {
           <ul className="mt-4 space-y-2">
             {site.navigation.map((item) => (
               <li key={item.href}>
-                <Link href={item.href} className={linkClass}>
+                <NavLink href={item.href} className={linkClass}>
                   {item.label}
-                </Link>
+                </NavLink>
               </li>
             ))}
           </ul>

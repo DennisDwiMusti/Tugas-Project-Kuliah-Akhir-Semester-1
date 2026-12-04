@@ -62,6 +62,12 @@ function getServerSnapshot(): Theme {
   return DEFAULT_THEME;
 }
 
+/** The theme actually applied to the document for a stored preference. */
+function resolveTheme(preference: Theme): "light" | "dark" {
+  if (preference !== "system") return preference;
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
 function ThemeIcon({ paths }: { paths: readonly string[] }) {
   return (
     <svg
@@ -90,16 +96,23 @@ function ThemeIcon({ paths }: { paths: readonly string[] }) {
 export function ThemeToggle({ className }: { className?: string }) {
   const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
-  // While following the system preference, track changes to it.
+  // Re-apply the resolved theme whenever the preference changes. Besides the
+  // initial mount this covers changes made in another tab, which only reach this
+  // one through the `storage` event, and OS changes while following the system.
   useEffect(() => {
+    const root = document.documentElement;
+
+    const sync = () => {
+      root.dataset.theme = resolveTheme(theme);
+      root.dataset.themeSource = theme;
+    };
+
+    sync();
     if (theme !== "system") return;
 
     const query = window.matchMedia("(prefers-color-scheme: dark)");
-    const sync = (event: MediaQueryListEvent) => {
-      document.documentElement.dataset.theme = event.matches ? "dark" : "light";
-    };
-
     query.addEventListener("change", sync);
+
     return () => query.removeEventListener("change", sync);
   }, [theme]);
 
@@ -132,11 +145,9 @@ export function ThemeToggle({ className }: { className?: string }) {
 }
 
 function applyTheme(next: Theme) {
-  const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-  const resolved = next === "system" ? (prefersDark ? "dark" : "light") : next;
   const root = document.documentElement;
 
-  root.dataset.theme = resolved;
+  root.dataset.theme = resolveTheme(next);
   root.dataset.themeSource = next;
 
   try {

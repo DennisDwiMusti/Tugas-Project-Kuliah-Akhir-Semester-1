@@ -1,3 +1,5 @@
+import { Badge } from "@/components/ui/badge";
+
 export interface TimelineEntry {
   readonly id: string;
   readonly period: string;
@@ -33,11 +35,7 @@ export function Timeline({ entries, titleLevel = 2 }: TimelineProps) {
           <div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               <Heading className="text-h3 text-balance">{entry.title}</Heading>
-              {entry.badge ? (
-                <span className="rounded-full border border-line-strong px-2.5 py-1 font-mono text-eyebrow uppercase text-ink-muted">
-                  {entry.badge}
-                </span>
-              ) : null}
+              {entry.badge ? <Badge>{entry.badge}</Badge> : null}
             </div>
 
             {entry.subtitle ? (
